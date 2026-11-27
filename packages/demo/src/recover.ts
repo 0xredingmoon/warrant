@@ -37,17 +37,21 @@ if (owner.toLowerCase() !== account.address.toLowerCase()) {
 }
 
 const balance = await publicClient.readContract({ address: TOKEN, abi: erc20, functionName: "balanceOf", args: [VAULT] });
-if (balance === 0n) {
-  console.log(`Vault ${VAULT} is already empty. Nothing to do.`);
+// Leave a little behind so the vault is not emptied on the public page: an empty demo vault has nothing to look at, and
+// the attack panel's "vault holds" figure is part of the story. KEEP is overridable, "0" empties it.
+const keep = process.env.RECOVER_KEEP ? BigInt(process.env.RECOVER_KEEP) : 100_000n; // 0.1 tUSD8 at 6 decimals
+const take = balance > keep ? balance - keep : 0n;
+if (take === 0n) {
+  console.log(`Vault ${VAULT} holds ${formatUnits(balance, 6)} tUSD8, which is not more than the ${formatUnits(keep, 6)} intended to stay. Nothing to do.`);
   process.exit(0);
 }
 
-console.log(`Vault ${VAULT} holds ${formatUnits(balance, 6)} tUSD8; withdrawing to ${account.address}…`);
+console.log(`Vault ${VAULT} holds ${formatUnits(balance, 6)} tUSD8; withdrawing ${formatUnits(take, 6)} to ${account.address}, leaving ${formatUnits(keep, 6)}…`);
 const hash = await walletClient.writeContract({
   address: VAULT,
   abi: vaultAbi,
   functionName: "withdraw",
-  args: [account.address, balance],
+  args: [account.address, take],
 });
 const receipt = await publicClient.waitForTransactionReceipt({ hash });
 console.log(`withdrawn in ${hash} (block ${receipt.blockNumber}, ${receipt.status})`);
