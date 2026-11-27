@@ -95,6 +95,14 @@ if (network === "aevum") {
 }
 const owner = walletFor(ownerAccount);
 const ownerClients = { publicClient, walletClient: owner };
+
+/**
+ * What the owner puts in the vault. It is exactly what the scenario spends: 0.15 + 0.25 + 0.50 = 0.90 in payments that
+ * go through (the 0.40 to the attacker is refused and moves nothing, the 0.20 archive hits the rolling cap and is
+ * refused). Anything left over is withdrawn to the owner at the end, so the run costs nothing when it is done.
+ * Override with DEMO_DEPOSIT if you want to show a larger balance.
+ */
+const DEPOSIT = parseUsd(process.env.DEMO_DEPOSIT ?? "0.90");
 const merchantClients = { publicClient, walletClient: walletFor(keys.merchantA) };
 const evilAddress = keys.evil.address;
 
@@ -139,7 +147,7 @@ async function fundActors() {
   }
   const bal = await getTokenBalance(publicClient, TOKEN, ownerAccount.address);
   say(`owner ${ownerAccount.address}: ${formatUsd(bal)} tUSD8`);
-  expect(bal >= parseUsd("2"), "owner needs at least 2 tUSD8");
+  expect(bal >= DEPOSIT, `owner needs at least ${formatUsd(DEPOSIT)} tUSD8, has ${formatUsd(bal)}`);
 }
 
 /* ------------------------------------------------------------------ story */
@@ -211,19 +219,19 @@ async function main() {
     const bound = await setAgentWallet({ clients: ownerClients, registry: REGISTRY, agentId: reg.agentId, newWallet: keys.agent.address, deadline, signature: walletSig });
     record({ outcome: "info", text: `agent wallet ${keys.agent.address} signed its own binding`, txHash: bound.hash });
 
-    heading("Deposit 2.00 tUSD8 with no gas from the owner (EIP-3009, relayed)");
+    heading(`Deposit ${formatUsd(DEPOSIT)} tUSD8 with no gas from the owner (EIP-3009, relayed)`);
     const auth = await signReceiveWithAuthorization({
       signer: ownerAccount,
       chainId,
       token: TOKEN,
       from: ownerAccount.address,
       to: vault,
-      value: parseUsd("2"),
+      value: DEPOSIT,
       validBefore: BigInt(Math.floor(Date.now() / 1000) + 600),
     });
-    const dpo = await relayDeposit({ relayerUrl, vault, from: ownerAccount.address, amount: parseUsd("2"), validAfter: auth.validAfter, validBefore: auth.validBefore, nonce: auth.nonce, signature: auth.signature });
+    const dpo = await relayDeposit({ relayerUrl, vault, from: ownerAccount.address, amount: DEPOSIT, validAfter: auth.validAfter, validBefore: auth.validBefore, nonce: auth.nonce, signature: auth.signature });
     expect(dpo.status === "executed", `deposit failed: ${dpo.error}`);
-    record({ outcome: "done", text: "2.00 tUSD8 in the vault", txHash: dpo.txHash });
+    record({ outcome: "done", text: `${formatUsd(DEPOSIT)} tUSD8 in the vault`, txHash: dpo.txHash });
 
     heading("Issue the mandate");
     const now = Math.floor(Date.now() / 1000);
