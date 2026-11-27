@@ -67,8 +67,9 @@ const TOKEN = dep.tUSD8;
 /** what the owner deposits: exactly the three payments that go through, so nothing is stranded */
 const DEPOSIT = parseUsd(PLAN.deposit);
 const DEPOSIT_TEXT = formatUsd(DEPOSIT);
-const FRAMES = "/tmp/warrant-frames";
-rmSync(FRAMES, { recursive: true, force: true });
+const FRAMES = process.env.FRAMES ?? resolve(ROOT, ".demo", "frames");
+// a previous run can leave the directory non-empty; clear it, then recreate, rather than relying on one rm call
+rmSync(FRAMES, { recursive: true, force: true, maxRetries: 3 });
 mkdirSync(FRAMES, { recursive: true });
 mkdirSync(`${OUT}/shots`, { recursive: true });
 
@@ -396,7 +397,14 @@ async function explore(url: string, step: string, text: string, opts: { scroll?:
 /* ================================================================== the run */
 const evil = getAddress(keys.evil.address);
 const ledger = getAddress(keys.merchantA.address);
-for (const ext of ["", "-wal", "-shm"]) rmSync(resolve(ROOT, ".demo", `video-ledgerline-${network}.db${ext}`), { force: true });
+// A database left by a killed run can still be held by its orphaned process; that must not stop the recording
+for (const ext of ["", "-wal", "-shm"]) {
+  try {
+    rmSync(resolve(ROOT, ".demo", `video-ledgerline-${network}.db${ext}`), { force: true });
+  } catch {
+    console.warn(`could not remove the previous ledgerline${ext} database; reusing it`);
+  }
+}
 const merchant = createMerchant({
   publicClient,
   chainId,
@@ -421,7 +429,6 @@ const fail = async (e: any) => {
 
 try {
   const t0 = Date.now();
-  await dash.goto(WEB, { waitUntil: "networkidle2" });
   await waitText("spending mandate");
 
   /* 1. cards */
@@ -659,7 +666,7 @@ try {
   await card("Warrant", "Mandates, not keys.", `${live ? "Live on QDay Aevum testnet · tUSD8 · open source, MIT" : ""}<br><span style="font-family:var(--mono),monospace;font-size:16px;color:#767b82">factory ${dep.WarrantFactory.address}<br>registry ${dep.AgentRegistry.address}<br>vault ${vault}</span>`, 7500);
   const total = (Date.now() - t0) / 1000;
   console.log(`recorded ${total.toFixed(0)}s, ${frames.length} frames`);
-} catch (e) {
+} catch (e: any) {
   await fail(e);
 }
 
