@@ -14,7 +14,7 @@ import { resolve } from "node:path";
 import puppeteer from "puppeteer-core";
 import { createMerchant } from "@warrant/merchant";
 import { WarrantAgent, formatUsd, getTokenBalance, parseUsd, x402Fetch, Reason } from "@warrant/sdk";
-import { encodeAbiParameters, encodeFunctionData, getAddress, keccak256, parseEther, type Hex } from "viem";
+import { encodeAbiParameters, encodeFunctionData, formatUnits, getAddress, keccak256, parseEther, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { chain, chainId, demoKeys, explorer, loadDeployments, network, publicClient, ROOT, rpcUrl, walletFor } from "./env";
 import { startLedgerline, startNotesSite } from "./servers";
@@ -29,8 +29,37 @@ const FAST = process.env.FAST === "1"; // shorter holds, for rehearsals
 const dep = loadDeployments();
 const keys = demoKeys();
 const ownerKeyFile = resolve(ROOT, ".demo", "video-owner-aevum.key");
-// Each live run needs a wallet that has no vault yet (the dashboard opens a vault it finds). Rotate: the previous owner passes its tUSD8 on.
+// Each live run needs a wallet that has no vault yet (the dashboard opens a vault it finds). Rotate: the previous owner
+// passes its tUSD8 on.
 const prevOwner = live && existsSync(ownerKeyFile) ? privateKeyToAccount(readFileSync(ownerKeyFile, "utf8").trim() as Hex) : undefined;
+/**
+ * A live run leaves tUSD8 both in the wallet it generated and in the vault that wallet created. Both are recoverable
+ * from the previous key, so a failed run does not strand funds: empty the old vault back into the old wallet, then let
+ * the funding loop below sweep it forward. Runs before this existed overwrote the key without recovering, so a vault
+ * whose key is gone stays stranded; this makes sure that cannot happen again.
+ */
+async function recoverPreviousRun(prev: ReturnType<typeof privateKeyToAccount>, deployer: ReturnType<typeof privateKeyToAccount>) {
+  const { getVaultsOf, withdraw } = await import("@warrant/sdk");
+  const vaults = await getVaultsOf(publicClient, dep.WarrantFactory.address, prev.address).catch(() => [] as readonly Address[]);
+  for (const v of vaults ?? []) {
+    const bal = await getTokenBalance(publicClient, TOKEN, v);
+    if (bal === 0n) continue;
+    console.log(`recovering ${formatUnits(bal, 6)} tUSD8 from the previous run's vault ${v}`);
+    const res = await withdraw({ publicClient, walletClient: walletFor(prev) }, v, prev.address, bal).catch((e: any) => {
+      console.log(`  could not withdraw from ${v}: ${e?.shortMessage ?? e?.message}`);
+      return undefined;
+    });
+    if (res) console.log(`  withdrawn in ${res.hash}`);
+  }
+  const left = await getTokenBalance(publicClient, TOKEN, prev.address);
+  if (left > 0n) {
+    console.log(`sweeping ${formatUnits(left, 6)} tUSD8 from the previous wallet ${prev.address} back to the deployer`);
+    const erc20 = [{ type: "function", name: "transfer", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [{ type: "bool" }], stateMutability: "nonpayable" }] as const;
+    const h = await walletFor(prev).sendTransaction({ account: prev, chain, to: TOKEN, data: encodeFunctionData({ abi: erc20, functionName: "transfer", args: [deployer.address, left] }), type: "legacy" });
+    await publicClient.waitForTransactionReceipt({ hash: h });
+    console.log(`  returned in ${h}`);
+  }
+}
 const ownerKey = generatePrivateKey();
 const owner = privateKeyToAccount(ownerKey);
 const ownerWallet = walletFor(owner);
@@ -79,6 +108,8 @@ if (!live) {
   await rpc("anvil_setStorageAt", [TOKEN, slot, "0x" + DEPOSIT.toString(16).padStart(64, "0")]);
 } else {
   const deployer = privateKeyToAccount(process.env.DEPLOYER_PRIVATE_KEY as Hex);
+  // a previous run's vault and wallet are recoverable from the key it left behind; sweep them forward before funding
+  if (prevOwner) await recoverPreviousRun(prevOwner, deployer);
   const send = async (from, to, data = undefined, value = undefined) => {
     const h = await walletFor(from).sendTransaction({ account: from, chain, to, data, value, type: "legacy" });
     await publicClient.waitForTransactionReceipt({ hash: h });
