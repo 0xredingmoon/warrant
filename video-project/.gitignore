@@ -1,0 +1,15 @@
+# render scratch: chunks, Chrome profiles, probe captures, stills
+tmp/
+renders/review/
+
+# generated audio beds; scripts/make-score.py rebuilds both
+assets/score-master.wav
+assets/score-short.wav
+
+# the older bed, superseded by the score above
+assets/music-master.wav
+assets/music-short.wav
+
+# renders are published as GitHub release assets, not committed: the master alone is
+# 60 MB, and git keeps every future revision of it forever
+renders/*.mp4

@@ -443,10 +443,23 @@ production-mode relayer start have been run locally with Node.
 
 ## Demo video
 
-`pnpm --filter @warrant/demo exec tsx src/video.ts` records the demo (headless Chrome driving the real dashboard
-against Aevum, the agent side driven from Node). The wallet in the recording is a stand-in for `window.ethereum` that
-signs in the recording process and confirms automatically; every transaction in it is real and linked in the run log.
-Waits for block confirmation are sped up and marked on screen.
+There are two recordings, and they answer different questions.
+
+The **film** is the one to watch first. It is 2 minutes 45 seconds, in six acts, and it argues the point rather than
+listing features: an agent with a wallet key can spend everything, this one is refused twice by a contract, and the
+refusals are transactions anyone can read. Every screen in it is a real capture of the live dashboard; the laptop and
+phone appear only as bookends. Watch [the master on the releases page](../../releases/latest); the same page carries a
+60-second cut and a cover image.
+
+The film is rebuilt from this repository, not stored in it: `video-project/` holds the composition
+(`src/index.html` and `src/film.js`, where every frame is a function of time), the scripts that render it through
+headless Chrome and mux it with ffmpeg, and the captures they consume. `video-project/README-RENDER.md` has the exact
+commands and the measurements behind them.
+
+The **screen recording** is the other instrument: `pnpm --filter @warrant/demo exec tsx src/video.ts` drives the real
+dashboard against Aevum in headless Chrome, with the agent side running from Node. The wallet in the recording is a
+stand-in for `window.ethereum` that signs in the recording process and confirms automatically; every transaction in it
+is real and linked in the run log. Waits for block confirmation are sped up and marked on screen.
 
 ## Why a mandate instead of a hot wallet
 

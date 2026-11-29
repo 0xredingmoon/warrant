@@ -7,6 +7,8 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const SPEEDUP = 3.5;
 export const MAX_WAIT = 4.5;
@@ -50,7 +52,7 @@ export function encode(rec: Recording, framesDir: string, outFile: string) {
 }
 
 if (process.argv[1]?.endsWith("encode.ts")) {
-  const dir = process.env.FRAMES ?? "/tmp/warrant-frames";
+  const dir = process.env.FRAMES ?? resolve(dirname(fileURLToPath(import.meta.url)), "../../../.demo/frames");
   const out = process.env.OUT ?? "/workspace/warrant-media";
   encode(JSON.parse(readFileSync(`${dir}/frames.json`, "utf8")), dir, `${out}/${process.env.FILE ?? "demo.mp4"}`);
 }

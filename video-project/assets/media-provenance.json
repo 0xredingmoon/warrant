@@ -1,0 +1,32 @@
+{
+  "pexels": {
+    "license": "Pexels License (free use; modification allowed; attribution optional; no endorsement implication)",
+    "license_url": "https://www.pexels.com/license/",
+    "assets": [
+      {
+        "file": "assets/laptop-real.jpg",
+        "title": "A Laptop With a Blank Screen",
+        "creator": "Leonid Altman",
+        "source": "https://www.pexels.com/photo/a-laptop-with-a-blank-screen-12883029/",
+        "image_url": "https://images.pexels.com/photos/12883029/pexels-photo-12883029.jpeg?cs=srgb&dl=pexels-altman-12883029.jpg&fm=jpg",
+        "use": "Opening real photographed laptop background; Warrant screenshot composited into its blank screen area"
+      },
+      {
+        "file": "assets/phone-real.jpg",
+        "title": "A Person Holding a Smartphone with a Blank Screen",
+        "creator": "Katrin Bolovtsova",
+        "source": "https://www.pexels.com/photo/a-person-holding-a-smartphone-with-a-blank-screen-6373213/",
+        "image_url": "https://images.pexels.com/photos/6373213/pexels-photo-6373213.jpeg?cs=srgb&dl=pexels-ekaterina-bolovtsova-6373213.jpg&fm=jpg",
+        "use": "Opening mobile screen background; Warrant mobile screenshot composited into its blank screen area"
+      },
+      {
+        "file": "assets/laptop-straight.jpg",
+        "title": "A Laptop With a Blank Screen",
+        "creator": "Leonid Altman",
+        "source": "https://www.pexels.com/photo/a-laptop-with-a-blank-screen-12883029/",
+        "use": "Head-on laptop plate for the opening and closing shots: lid square to the lens (measured 0.00 deg tilt), Warrant hero composited into the screen panel",
+        "note": "chosen over assets/laptop-real.jpg, whose screen is 16 deg off-axis"
+      }
+    ]
+  }
+}

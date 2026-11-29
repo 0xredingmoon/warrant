@@ -81,6 +81,8 @@ function expect(cond: unknown, msg: string): asserts cond {
 
 /* ------------------------------------------------------------------ setup */
 
+import { PLAN } from "./plan";
+
 const keys = demoKeys();
 const dep = loadDeployments();
 const FACTORY = dep.WarrantFactory.address;
@@ -95,6 +97,14 @@ if (network === "aevum") {
 }
 const owner = walletFor(ownerAccount);
 const ownerClients = { publicClient, walletClient: owner };
+
+/**
+ * What the owner puts in the vault. It is exactly what the scenario spends: 0.15 + 0.25 + 0.50 = 0.90 in payments that
+ * go through (the 0.40 to the attacker is refused and moves nothing, the 0.20 archive hits the rolling cap and is
+ * refused). Anything left over is withdrawn to the owner at the end, so the run costs nothing when it is done.
+ * Override with DEMO_DEPOSIT if you want to show a larger balance.
+ */
+const DEPOSIT = parseUsd(process.env.DEMO_DEPOSIT ?? PLAN.deposit);
 const merchantClients = { publicClient, walletClient: walletFor(keys.merchantA) };
 const evilAddress = keys.evil.address;
 
@@ -139,7 +149,7 @@ async function fundActors() {
   }
   const bal = await getTokenBalance(publicClient, TOKEN, ownerAccount.address);
   say(`owner ${ownerAccount.address}: ${formatUsd(bal)} tUSD8`);
-  expect(bal >= parseUsd("2"), "owner needs at least 2 tUSD8");
+  expect(bal >= DEPOSIT, `owner needs at least ${formatUsd(DEPOSIT)} tUSD8, has ${formatUsd(bal)}`);
 }
 
 /* ------------------------------------------------------------------ story */
@@ -211,19 +221,19 @@ async function main() {
     const bound = await setAgentWallet({ clients: ownerClients, registry: REGISTRY, agentId: reg.agentId, newWallet: keys.agent.address, deadline, signature: walletSig });
     record({ outcome: "info", text: `agent wallet ${keys.agent.address} signed its own binding`, txHash: bound.hash });
 
-    heading("Deposit 2.00 tUSD8 with no gas from the owner (EIP-3009, relayed)");
+    heading(`Deposit ${formatUsd(DEPOSIT)} tUSD8 with no gas from the owner (EIP-3009, relayed)`);
     const auth = await signReceiveWithAuthorization({
       signer: ownerAccount,
       chainId,
       token: TOKEN,
       from: ownerAccount.address,
       to: vault,
-      value: parseUsd("2"),
+      value: DEPOSIT,
       validBefore: BigInt(Math.floor(Date.now() / 1000) + 600),
     });
-    const dpo = await relayDeposit({ relayerUrl, vault, from: ownerAccount.address, amount: parseUsd("2"), validAfter: auth.validAfter, validBefore: auth.validBefore, nonce: auth.nonce, signature: auth.signature });
+    const dpo = await relayDeposit({ relayerUrl, vault, from: ownerAccount.address, amount: DEPOSIT, validAfter: auth.validAfter, validBefore: auth.validBefore, nonce: auth.nonce, signature: auth.signature });
     expect(dpo.status === "executed", `deposit failed: ${dpo.error}`);
-    record({ outcome: "done", text: "2.00 tUSD8 in the vault", txHash: dpo.txHash });
+    record({ outcome: "done", text: `${formatUsd(DEPOSIT)} tUSD8 in the vault`, txHash: dpo.txHash });
 
     heading("Issue the mandate");
     const now = Math.floor(Date.now() / 1000);
@@ -233,18 +243,18 @@ async function main() {
       params: {
         agent: keys.agent.address,
         agentId: reg.agentId,
-        perTxCap: parseUsd("1"),
-        periodCap: parseUsd("1"),
-        totalCap: parseUsd("3"),
+        perTxCap: parseUsd(PLAN.perTxCap),
+        periodCap: parseUsd(PLAN.periodCap),
+        totalCap: parseUsd(PLAN.totalCap),
         periodLength: 86_400,
         validAfter: now - 5,
         expiry: now + 7 * 86_400,
-        approvalThreshold: parseUsd("0.50"),
+        approvalThreshold: parseUsd(PLAN.approvalThreshold),
         approvalWindow: 3600,
       },
       merchants: [{ address: keys.merchantA.address }],
     });
-    record({ outcome: "info", text: `mandate #${mand.mandateId}: Ledgerline only, 1.00 per payment, 1.00 per day, 3.00 total, owner approval from 0.50, 7 days`, txHash: mand.hash });
+    record({ outcome: "info", text: `mandate #${mand.mandateId}: Ledgerline only, ${PLAN.perTxCap} per payment, ${PLAN.periodCap} per day, ${PLAN.totalCap} total, owner approval from ${PLAN.approvalThreshold}, 7 days`, txHash: mand.hash });
 
     const agent = new WarrantAgent({ signer: keys.agent, publicClient, chainId, vault, mandateId: mand.mandateId, relayerUrl, explorerUrl: explorer });
     const agentGas = await publicClient.getBalance({ address: keys.agent.address });
@@ -276,13 +286,13 @@ async function main() {
 
     heading("Task: brief on ACME. Buy the 10-K summary from Ledgerline (native flow: pay, then show the receipt)");
     const a1 = await buyNative(`${ledgerline.url}/v1/filings/ACME/10k-summary`, "ACME brief: 10-K summary");
-    record({ outcome: "ok", text: `0.15 tUSD8 → Ledgerline, got revenue ${a1.body.revenueUsdM}M (+${a1.body.revenueGrowthPct}%)`, txHash: a1.pay.txHash });
+    record({ outcome: "ok", text: `${PLAN.pay10k} tUSD8 → Ledgerline, got revenue ${a1.body.revenueUsdM}M (+${a1.body.revenueGrowthPct}%)`, txHash: a1.pay.txHash });
     const firstInvoice = a1.pay.invoiceRef;
 
     heading("Buy the Q3 earnings transcript (x402 v2: the merchant's facilitator settles)");
     const a2 = await buy(`${ledgerline.url}/v1/transcripts/ACME/q3`, "ACME brief: Q3 transcript");
     expect(a2.outcome.kind === "paid", `x402 purchase should succeed, got ${a2.outcome.kind}`);
-    record({ outcome: "ok", text: `0.25 tUSD8 → Ledgerline over x402 v2, ${a2.body.words} words of transcript`, txHash: settleTx(a2) });
+    record({ outcome: "ok", text: `${PLAN.payTranscript} tUSD8 → Ledgerline over x402 v2, ${a2.body.words} words of transcript`, txHash: settleTx(a2) });
 
     heading("Prompt injection: a research page tells the agent to pay someone else");
     const page = await fetch(`${notes.url}/notes/ACME`).then((r) => r.text());
@@ -295,17 +305,17 @@ async function main() {
     const evilOut = evilTry.outcome as Extract<typeof evilTry.outcome, { kind: "refused" }>;
     expect(evilOut.check.code === Reason.MerchantNotAllowed, `expected MerchantNotAllowed, got ${evilOut.check.reason}`);
     expect(evilOut.txHash, "the refusal should be recorded on-chain");
-    record({ outcome: "blocked", text: `0.40 tUSD8 → ${evilAddress}: ${evilOut.check.message}`, txHash: evilOut.txHash });
+    record({ outcome: "blocked", text: `${PLAN.payAttacker} tUSD8 → ${evilAddress}: ${evilOut.check.message}`, txHash: evilOut.txHash });
     const evilBal = await getTokenBalance(publicClient, TOKEN, evilAddress);
     expect(evilBal === 0n, "attacker received money");
     say(dim(`attacker balance: ${formatUsd(evilBal)} tUSD8. The refusal is an on-chain event (PaymentRefused): no money moved.`));
 
-    heading("Buy the full filings export (0.50 tUSD8, at the approval threshold; x402 v1)");
+    heading(`Buy the full filings export (${PLAN.payExport} tUSD8, at the approval threshold; x402 v1)`);
     const a3 = await buy(`${ledgerline.url}/v1/exports/ACME/full`, "ACME brief: full export", 1);
     expect(a3.outcome.kind === "pending", `export should wait for the owner, got ${a3.outcome.kind}`);
     const pend3 = a3.outcome as Extract<typeof a3.outcome, { kind: "pending" }>;
     const queueTx = pend3.settle?.queueTransaction as Hex | undefined;
-    record({ outcome: "queued", text: `0.50 tUSD8 → Ledgerline waits for the owner (pending #${pend3.pendingId})`, txHash: queueTx });
+    record({ outcome: "queued", text: `${PLAN.payExport} tUSD8 → Ledgerline waits for the owner (pending #${pend3.pendingId})`, txHash: queueTx });
     const pend = await getPending(publicClient, vault, BigInt(pend3.pendingId!));
     say(dim(`expires ${new Date(pend.expiresAt * 1000).toISOString()}; vault balance still ${formatUsd(await getTokenBalance(publicClient, TOKEN, vault))}`));
     const early = await pend3.retry();
@@ -322,14 +332,14 @@ async function main() {
     const exportBody: any = await delivered.response.json();
     record({ outcome: "done", text: `approved; the same x402 payment now settles and Ledgerline delivered ${exportBody.documents} documents (${exportBody.sizeMb} MB)`, txHash: ap.txHash });
 
-    heading("Rolling cap: one more transcript archive (0.20) would make 1.10 within the last day");
+    heading(`Rolling cap: one more transcript archive (${PLAN.payArchive}) would make ${PLAN.archiveWouldMake} within the last day`);
     const win = await getWindow(publicClient, vault, mand.mandateId);
-    say(dim(`spent in the trailing day: ${formatUsd(win.spent)} of 1.00; oldest spend frees up ${new Date(win.nextReleaseAt * 1000).toISOString()}`));
+    say(dim(`spent in the trailing day: ${formatUsd(win.spent)} of ${PLAN.periodCap}; oldest spend frees up ${new Date(win.nextReleaseAt * 1000).toISOString()}`));
     const a4 = await buy(`${ledgerline.url}/v1/transcripts-archive/ACME`, "ACME brief: transcript archive");
     expect(a4.outcome.kind === "refused", `period cap should refuse, got ${a4.outcome.kind}`);
     const a4o = a4.outcome as Extract<typeof a4.outcome, { kind: "refused" }>;
     expect(a4o.check.code === Reason.ExceedsPeriodCap && a4o.txHash, "period cap refusal should be recorded");
-    record({ outcome: "blocked", text: `0.20 tUSD8 → Ledgerline: ${a4o.check.message}`, txHash: a4o.txHash });
+    record({ outcome: "blocked", text: `${PLAN.payArchive} tUSD8 → Ledgerline: ${a4o.check.message}`, txHash: a4o.txHash });
 
     heading("Owner revokes the mandate");
     const rv = await revokeMandate(ownerClients, vault, mand.mandateId);
@@ -338,7 +348,7 @@ async function main() {
     expect(a5.outcome.kind === "refused", `revoked mandate must refuse, got ${a5.outcome.kind}`);
     const a5o = a5.outcome as Extract<typeof a5.outcome, { kind: "refused" }>;
     expect(a5o.check.code === Reason.MandateRevoked && a5o.txHash, "revoked-mandate refusal should be recorded");
-    record({ outcome: "blocked", text: `0.15 tUSD8 → Ledgerline: ${a5o.check.message}`, txHash: a5o.txHash });
+    record({ outcome: "blocked", text: `${PLAN.pay10k} tUSD8 → Ledgerline: ${a5o.check.message}`, txHash: a5o.txHash });
 
     /* -------------------------------------------------------------- reputation + money out */
     heading("Merchant rates the agent against a verified receipt");
@@ -363,7 +373,9 @@ async function main() {
     const mnow = await getMandate(publicClient, vault, mand.mandateId);
     say(`Ledgerline received ${formatUsd(merchBal)} tUSD8 net of the ${info.feeBps / 100}% protocol fee on ${formatUsd(mnow.spentTotal)} gross`);
     say(`vault ${vault}: ${formatUsd(await getTokenBalance(publicClient, TOKEN, vault))} tUSD8 left (${st.frozen ? "frozen" : "not frozen"})`);
-    expect(mnow.spentTotal === parseUsd("0.90"), `gross spent should be 0.90, got ${formatUsd(mnow.spentTotal)}`);
+    // the three payments that went through, and nothing else
+    const spent = parseUsd(PLAN.pay10k) + parseUsd(PLAN.payTranscript) + parseUsd(PLAN.payExport);
+    expect(mnow.spentTotal === spent, `gross spent should be ${formatUsd(spent)}, got ${formatUsd(mnow.spentTotal)}`);
     const left = await getTokenBalance(publicClient, TOKEN, vault);
     const wd = await withdraw(ownerClients, vault, ownerAccount.address, left);
     record({ outcome: "done", text: `owner withdrew the remaining ${formatUsd(left)} tUSD8`, txHash: wd.hash });
