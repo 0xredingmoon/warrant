@@ -102,7 +102,7 @@ An AI agent with a wallet key can spend everything in it.
 
 We gave ours a mandate instead: merchants, caps, expiry — enforced by the contract, not the model.
 
-Both attacks below are real on-chain refusals on Aevum testnet. 2 minutes:
+The two attacks in this film are real refusals on Aevum testnet. 2 min:
 
 @QDayOfficial
 https://youtu.be/VIDEO_ID
