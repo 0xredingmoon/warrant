@@ -23,8 +23,7 @@ which is what the film itself does. Both are under 100 characters.
 ### Description
 
 ```
-An AI agent with a wallet key can spend everything in it. It only has to be asked nicely —
-one hidden line on a web page is enough to make it try.
+An AI agent with a wallet key can spend everything in it. It only has to be asked nicely. One hidden line on a web page is enough to make it try.
 
 Warrant gives the agent a spending mandate instead. Which merchants, how much per payment,
 per rolling day and in total, until when, and from what amount a human has to approve. The
@@ -45,7 +44,7 @@ https://0xredingmoon.github.io/warrant/#try-the-attack
 2:26 Mandates, not keys
 
 The vault, the factory and the registry are source-verified on the explorer. The contracts are
-MIT licensed and this is testnet only — they have not been audited.
+MIT licensed and this is testnet only. They have not been audited.
 
 Built for the Aevum Builder Challenge #1 on QDay.
 
@@ -63,7 +62,7 @@ account abstraction, ERC-4337, prompt injection, AI agent security, on-chain pol
 QDay, Aevum testnet, hackathon
 ```
 
-Commas only, no hashtags — YouTube treats `#` in the tag field literally and `#` in the
+Commas only, no hashtags. YouTube treats `#` in the tag field literally and `#` in the
 description starts a tag chip, which is what you want there instead.
 
 ### Hashtags (the first three show above the title)
@@ -100,7 +99,7 @@ link goes in the first reply, which some accounts prefer for reach.
 ```
 An AI agent with a wallet key can spend everything in it.
 
-We gave ours a mandate instead: merchants, caps, expiry — enforced by the contract, not the model.
+We gave ours a mandate instead: merchants, caps, expiry. Enforced by the contract, not the model.
 
 The two attacks in this film are real refusals on Aevum testnet. 2 min:
 
@@ -135,10 +134,10 @@ https://youtu.be/VIDEO_ID
 
 ### A thread, if you want one
 
-1. The problem — an agent with a key can drain it, and a prompt injection is enough to make it try.
-2. The refusal — the payment is signed and reaches the chain, and the contract rejects it; that rejection is itself a transaction with a reason code.
-3. The mandate — per-payment, per rolling day, per lifetime, allowlist, expiry, approval threshold.
-4. Two agent kinds, one policy — a plain key and an ERC-4337 Kernel account, both checked the same way.
+1. The problem. An agent with a key can drain it, and a prompt injection is enough to make it try.
+2. The refusal. The payment is signed and reaches the chain, and the contract rejects it; that rejection is itself a transaction with a reason code.
+3. The mandate. Per-payment, per rolling day, per lifetime, allowlist, expiry, approval threshold.
+4. Two agent kinds, one policy. A plain key and an ERC-4337 Kernel account, both checked the same way.
 5. The link and the video.
 
 Keep the video link in post 1 of the thread, not at the end; most people never see the rest.
@@ -150,7 +149,7 @@ Keep the video link in post 1 of the thread, not at the end; most people never s
 - Replace `VIDEO_ID` with the YouTube id once it is uploaded. The X post is written so the link is
   the last thing before the mention, which is where a link gets clicked.
 - The video's refusal counter says 40; the live page says more by now. That is correct and already
-  explained in `README-RENDER.md` — do not "fix" the video, and do not claim a specific current
+  explained in `README-RENDER.md`. Do not "fix" the video, and do not claim a specific current
   number in the post.
 - Tag `@QDayOfficial` in the post body, as asked, and add the QDay handle to the YouTube
   description too (it is already there).

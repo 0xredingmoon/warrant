@@ -1,4 +1,4 @@
-# Warrant — the film
+# Warrant, the film
 
 Two deliverables, both 1920×1080, 30 fps, H.264 with an AAC soundtrack:
 
@@ -6,7 +6,7 @@ Two deliverables, both 1920×1080, 30 fps, H.264 with an AAC soundtrack:
 |---|---|---|---|
 | `renders/warrant-master.mp4` | **165.000 s** | 60.6 MB | the full film |
 | `renders/warrant-60s.mp4` | **60.000 s** | 20.1 MB | the short cut, built from the master's own frames |
-| `renders/cover/warrant-cover-1920x1080.png` | — | 616 KB | the cover, 16:9, for a thumbnail or a listing |
+| `renders/cover/warrant-cover-1920x1080.png` | n/a | 616 KB | the cover, 16:9, for a thumbnail or a listing |
 
 Both are also copied to the repo root. Captions are **animated inside the picture**, not
 burned on afterwards, so they move with the shot they describe and cannot drift out of sync.
@@ -35,20 +35,20 @@ again by ffmpeg's finishing filter, so two copies sat on top of each other in th
 The filter no longer stamps it (`--handle on` restores it, which you should not need).
 
 **2. Annotations pointed in the wrong place.** The box was laid out in viewport coordinates
-while the screenshot underneath it was scaled — so as the shot pushed in, the focus slid off
+while the screenshot underneath it was scaled, so as the shot pushed in, the focus slid off
 whatever it was naming. The real cause was worse: the capture was being stretched vertically
 to fill the window (`width: 1420px` with a fixed `height`), which distorted the page *and*
 displaced every coordinate by the same factor. Now the capture keeps its own aspect ratio and
 the annotated box lives inside the picture's own transformed layer, so it stays welded to the
 UI it describes for the whole shot. Every box was also re-measured against the actual
-captures instead of guessed — they had been spanning x 0.08–0.92 while the site's content only
-occupies roughly x 0.19–0.79. `scripts/probe-anno.mjs` verifies this: it reports the box as a
+captures instead of guessed. They had been spanning x 0.08 to 0.92 while the site's content only
+occupies roughly x 0.19 to 0.79. `scripts/probe-anno.mjs` verifies this: it reports the box as a
 fraction of the displayed picture, which must equal the spec and must not drift between
 frames.
 
 **3. The new screenshot is used.** `assets/screens/desktop-wallet.png` is the build where the
-owner is signed in — the Connect Wallet button is present instead of hidden. It is a shot of
-its own (`m0-wallet`, 1:15–1:21) with the button annotated as "the owner, signed in", placed
+owner is signed in, so the Connect Wallet button is present instead of hidden. It is a shot of
+its own (`m0-wallet`, 1:15 to 1:21) with the button annotated as "the owner, signed in", placed
 before the vault read-out because it is what makes the vault addressable by an owner. The
 narration line was rewritten to say so. Act III was retimed to fit it, and the score's act III
 harmonies were moved with it.
@@ -65,7 +65,7 @@ The previous cut was seventeen stills joined by half-second dissolves, with a li
    `easeOutCubic` / `easeInOutQuart`), and the direction alternates push-in / pull-out so
    no two consecutive shots travel the same way.
 2. **Nothing on screen moved.** The frames were static, so between dissolves the picture was
-   genuinely frozen. Here each screen shot is placed inside a browser card at 1.26–1.34×
+   genuinely frozen. Here each screen shot is placed inside a browser card at 1.26 to 1.34x
    the card width, which makes the capture taller than its viewport; the shot then travels
    down the page while pushing in, and the annotations follow the page as it moves.
 
@@ -79,22 +79,22 @@ The film is a script, not a feature tour. Six acts, each answering the previous 
 | Act | Time | The line it is making |
 |---|---|---|
 | Cover | 0:00 | the title, over the supplied artwork |
-| I — the key | 0:07 | an agent with a wallet key can spend everything in it |
-| II — the attack | 0:30 | it is asked nicely, signs, and is refused by the contract |
-| III — the mandate | 1:15 | so it gets limits instead of a key |
-| IV — the record | 1:50 | the cost of a refusal is that it is written down |
+| I, the key | 0:07 | an agent with a wallet key can spend everything in it |
+| II, the attack | 0:30 | it is asked nicely, signs, and is refused by the contract |
+| III, the mandate | 1:15 | so it gets limits instead of a key |
+| IV, the record | 1:50 | the cost of a refusal is that it is written down |
 | Close | 2:26 | mandates, not keys |
 
 `src/film.js` holds the acts, the eighteen narration lines, and the shot table. The captions
 in the picture are generated from `LINES`, and `captions.srt` is generated from the same
-table by `scripts/make-srt.mjs` — there is one source of truth.
+table by `scripts/make-srt.mjs`, so there is one source of truth.
 
 ## The cover
 
 `assets/warrant-cover.png` is the supplied artwork, used full-frame as the opening image. It
 is already a dark capture, so it is lifted slightly (not graded down), and the scrim is a
 single horizontal ramp that clears the view from x=0 to ~0.48 and then goes nearly opaque
-from x=0.55 — the title lockup sits in that right-hand band, clear of the bright `WARRANT`
+from x=0.55. The title lockup sits in that right-hand band, clear of the bright `WARRANT`
 badge in the artwork at about x=0.70. The disclaimer line and the three figures
 (0.10 tUSD8 held, 2 live mandates, 162/162 forge tests) fade in under it.
 
@@ -144,7 +144,7 @@ Chrome's normal (non-GPU) raster path.
 Two things were tried and deliberately **not** enabled:
 
 - **GPU rasterisation in Chrome** (`--enable-gpu --use-angle=d3d11`). Benchmarked at
-  **871 ms/frame versus 52 ms with the GPU disabled** — 17× slower in headless. Headless
+  **871 ms/frame versus 52 ms with the GPU disabled**, which is 17x slower in headless. Headless
   ANGLE/D3D11 readback costs more than it saves here.
 - **JPEG frames instead of PNG.** 13 KB instead of 34 KB per frame, but the capture cost
   is the rasterise, not the file, and JPEG adds artefacts on thin text.
@@ -154,7 +154,7 @@ What did get enabled: `h264_nvenc` for the encode, worth 5 s per 10 s over `libx
 `libx264` if you want the last few percent of rate-distortion for an archival master
 instead of speed.
 
-The real lever, if you ever want this to feel fast, is not the encoder — it is not
+The real lever, if you ever want this to feel fast, is not the encoder. It is not
 rasterising 4950 separate full-page PNGs. That would mean driving the animation with a
 canvas/WebGL renderer that can dump frames directly, which is a different project.
 
@@ -164,7 +164,7 @@ A full master is about 25 minutes at the measured 3.2 fps.
 
 **Chrome would not load any local page** (`net::ERR_ABORTED` on every navigation, with no
 request ever reaching the server, while `curl` to the same URL worked). The cause was the
-Chromium sandbox failing to secure its own executable on this machine — Chrome's log said
+Chromium sandbox failing to secure its own executable on this machine. Chrome's log said
 `Sandbox cannot access executable … Access is denied`, followed by `Network service crashed
 or was terminated`. Its network service was dying on startup, so nothing could load.
 Fixed with `--no-sandbox --disable-setuid-sandbox`. The renderer only ever loads files from
@@ -172,7 +172,7 @@ this project, so this is safe; it is also why Chrome's stderr is now surfaced ra
 discarded.
 
 **A single long capture run wedges Chrome.** Around frame 1200 the renderer stops answering
-every CDP call, so retries cannot recover and the take dies — this is what killed the
+every CDP call, so retries cannot recover and the take dies. This is what killed the
 earlier attempt at 24 minutes in. Picture and audio are pure functions of time, so the film
 is now rendered as independent 400-frame slices and joined:
 
@@ -193,7 +193,7 @@ python scripts/cut-devices.py
 # 2. the score (deterministic; numpy only, nothing to license)
 python scripts/make-score.py
 
-# 3. the picture — chunked, so a wedged Chrome costs one slice instead of the film
+# 3. the picture, chunked, so a wedged Chrome costs one slice instead of the film
 node scripts/render-master.mjs tmp/renders/master-silent.mp4 --chunk 400
 
 # 4. captions + score, one pass
@@ -223,17 +223,17 @@ jumps. A slideshow fails it; this film should not.
 `scripts/make-score.py` synthesises it: a slow A-minor / phrygian pad with a tape wobble, a
 sub that only speaks on structural downbeats, a three-note bell motif that is deliberately
 slightly out of tune with itself, filtered air, and a relay tick that enters with the attack
-and leaves for the close. Nothing resolves to a major chord — the film ends on a refusal.
+and leaves for the close. Nothing resolves to a major chord, because the film ends on a refusal.
 
 Bed level in the mix is `--gain 0.30` in the finish pass. If it feels wrong, that is the one
 number to change; nothing else needs re-rendering.
 
 ## If something needs to change
 
-- **A shot's framing or timing** — `SHOTS` in `src/film.js`.
-- **A caption's words or timing** — `LINES` in `src/film.js`, then `node scripts/make-srt.mjs`.
-- **The cover** — `.cover-copy` in `src/index.html`; the artwork is `assets/warrant-cover.png`.
-- **The opener/closer hardware** — replace `plates/laptop-real.png` or `plates/phone-*.png`
+- **A shot's framing or timing**: `SHOTS` in `src/film.js`.
+- **A caption's words or timing**: `LINES` in `src/film.js`, then `node scripts/make-srt.mjs`.
+- **The cover**: `.cover-copy` in `src/index.html`; the artwork is `assets/warrant-cover.png`.
+- **The opener/closer hardware**: replace `plates/laptop-real.png` or `plates/phone-*.png`
   and re-run `scripts/cut-devices.py`.
 
 Renders die silently on this machine when leftover `ffmpeg` processes are holding memory:
