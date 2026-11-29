@@ -1,0 +1,81 @@
+1
+00:00:08.000 --> 00:00:14.000
+An agent with a wallet key
+can spend everything in it.
+
+2
+00:00:14.400 --> 00:00:20.200
+It only has to be asked nicely.
+
+3
+00:00:20.800 --> 00:00:29.600
+The prompt is not the problem. The key is.
+
+4
+00:00:31.000 --> 00:00:37.800
+This agent asks to send
+250. Its mandate says 2.
+
+5
+00:00:38.400 --> 00:00:45.000
+The payment is signed and reaches the chain.
+
+6
+00:00:45.600 --> 00:00:54.200
+Then it is refused â€” by
+the contract, not the model.
+
+7
+00:00:55.200 --> 00:01:03.600
+The refusal is not an error.
+It is a transaction of its own.
+
+8
+00:01:04.400 --> 00:01:13.800
+Signed, paid for, and written
+down. Anyone can read it.
+
+9
+00:01:16.200 --> 00:01:23.600
+So the agent is given a mandate, not a key.
+
+10
+00:01:24.200 --> 00:01:32.800
+Per payment. Per rolling day. In total.
+
+11
+00:01:33.400 --> 00:01:41.600
+The limits live on-chain, so
+they travel with the account.
+
+12
+00:01:42.200 --> 00:01:49.400
+The agent can still be
+clever. It cannot be outvoted.
+
+13
+00:01:51.000 --> 00:01:58.800
+Everything that happened
+is kept â€” newest first.
+
+14
+00:01:59.400 --> 00:02:07.600
+Repeat refusals are counted, not repeated.
+
+15
+00:02:08.200 --> 00:02:16.600
+The count is honest because
+the chain is the record.
+
+16
+00:02:17.200 --> 00:02:24.600
+No step of this needed anyone to be trusted.
+
+17
+00:02:27.800 --> 00:02:34.400
+Warrant. Mandates, not keys.
+
+18
+00:02:35.000 --> 00:02:41.600
+Aevum testnet. Open source. Every number real.
+

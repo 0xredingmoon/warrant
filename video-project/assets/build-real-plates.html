@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=1920,height=1080">
+<title>Warrant device plates</title>
+<style>
+@font-face{font-family:Inter;src:url("../fonts/Inter-Regular.ttf");font-weight:400}
+@font-face{font-family:Inter;src:url("../fonts/Inter-Medium.ttf");font-weight:500}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0b0b0d;font-family:Inter,Arial,sans-serif}
+.scene{position:absolute;inset:0;overflow:hidden;background:#0b0b0d}
+
+/* The photographed device, perspective-corrected onto the 16:9 frame. Its own background is black,
+   so the frame edge and the photo edge are indistinguishable: no pillarbox, no seam. */
+.device{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:fill;transform-origin:0 0;display:block}
+
+/* The site capture, perspective-mapped into the device's blank screen area. */
+.shot{position:absolute;left:0;top:0;display:block;object-fit:fill;transform-origin:0 0;z-index:2}
+
+/* Per-frame credit, bottom-right, small and quiet. Never centred: captions own the bottom centre. */
+.credit{position:absolute;right:26px;bottom:20px;z-index:5;font:400 13px Inter,Arial,sans-serif;color:rgba(244,245,247,.44);letter-spacing:.01em}
+.credit b{font-weight:500;color:rgba(244,245,247,.62)}
+</style>
+</head>
+<body>
+<section id="laptopScene" class="scene">
+  <img id="laptopDevice" class="device" src="laptop-real.jpg" alt="Photographed laptop">
+  <img id="laptopShot" class="shot" src="screens/desktop-hero.png" alt="">
+  <div class="credit">Laptop photo <b>Leonid Altman</b> / Pexels</div>
+</section>
+
+<section id="phoneScene" class="scene" hidden>
+  <img id="phoneDevice" class="device" src="phone-real.jpg" alt="Photographed phone">
+  <img id="phoneShot" class="shot" src="screens/mobile/01-hero.png" alt="">
+  <div class="credit">Phone photo <b>Katrin Bolovtsova</b> / Pexels</div>
+</section>
+
+<script>
+const q = new URLSearchParams(location.search);
+const want = q.get('scene') || 'laptop';
+const shotOverride = q.get('shot');
+const scenes = { laptop: document.getElementById('laptopScene'), phone: document.getElementById('phoneScene') };
+for (const [k, el] of Object.entries(scenes)) el.hidden = k !== want;
+if (shotOverride) {
+  const img = want === 'phone' ? document.getElementById('phoneShot') : document.getElementById('laptopShot');
+  img.src = shotOverride;
+}
+function solve(w,h,pts){
+ const A=[],b=[];
+ for(let i=0;i<4;i++){
+  const [x,y]=[[0,0],[w,0],[w,h],[0,h]][i], [X,Y]=pts[i];
+  A.push([x,y,1,0,0,0,-X*x,-X*y]); b.push(X);
+  A.push([0,0,0,x,y,1,-Y*x,-Y*y]); b.push(Y);
+ }
+ for(let i=0;i<8;i++){
+  let k=i; for(let j=i+1;j<8;j++) if(Math.abs(A[j][i])>Math.abs(A[k][i])) k=j;
+  [A[i],A[k]]=[A[k],A[i]]; [b[i],b[k]]=[b[k],b[i]];
+  const d=A[i][i]||1e-9; for(let c=i;c<8;c++) A[i][c]/=d; b[i]/=d;
+  for(let j=0;j<8;j++) if(j!==i){const z=A[j][i]; for(let c=i;c<8;c++) A[j][c]-=z*A[i][c]; b[j]-=z*b[i];}
+ }
+ return [...b,1];
+}
+// CSS matrix3d is column-major: matrix3d(a,d,0,g, b,e,0,k, 0,0,1,0, c,f,0,1) for [[a,b,c],[d,e,f],[g,k,1]].
+function applyQuad(el,w,h,pts){
+ const [a,b,c,d,e,f,g,k]=solve(w,h,pts);
+ el.style.transform=`matrix3d(${a},${d},0,${g},${b},${e},0,${k},0,0,1,0,${c},${f},0,1)`;
+}
+// Device photo -> 1920x1080 frame. Measured on the originals at full size (4800x3411, 3648x5472):
+//   laptop screen TL(1755,392) TR(3478,887) BR(3454,2109) BL(1768,1526)
+//   phone  screen TL(1619,2242) TR(2618,2237) BR(2627,4020) BL(1629,4025)
+// The laptop photo is extended on all four sides only trivial distances (the device sits between x 600..4200
+// and y 327..3411 of a black frame), so mapping the whole photo to the frame keeps the device whole and centred.
+const DEVICE = {
+  laptop: { photo:[0,0,4800,3411], screen:{ quad:[[1755,392],[3478,887],[3454,2109],[1768,1526]], size:[400,225] } },
+  phone:  { photo:[700,1800,3000,4275], screen:{ quad:[[1619,2242],[2618,2237],[2627,4020],[1629,4025]], size:[375,667] } },
+};
+for (const kind of ['laptop','phone']) {
+  const d = DEVICE[kind];
+  const dev = document.getElementById(kind+'Device');
+  const shot = document.getElementById(kind+'Shot');
+  const [px,py,pw,ph] = d.photo;
+  // photo -> frame: plain scale (frame is 16:9; the crop is chosen to be 16:9 too)
+  const sx = 1920/pw, sy = 1080/ph;
+  dev.style.width = pw+'px'; dev.style.height = ph+'px';
+  dev.style.transform = `translate(${-px*sx}px,${-py*sy}px) scale(${sx},${sy})`;
+  const [sw,sh] = d.screen.size;
+  shot.style.width = sw+'px'; shot.style.height = sh+'px';
+  const quad = d.screen.quad.map(([x,y]) => [(x-px)*sx, (y-py)*sy]);
+  applyQuad(shot, sw, sh, quad);
+}
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
