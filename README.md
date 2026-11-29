@@ -448,8 +448,8 @@ There are two recordings, and they answer different questions.
 The **film** is the one to watch first. It is 2 minutes 45 seconds, in six acts, and it argues the point rather than
 listing features: an agent with a wallet key can spend everything, this one is refused twice by a contract, and the
 refusals are transactions anyone can read. Every screen in it is a real capture of the live dashboard; the laptop and
-phone appear only as bookends. Watch [the master on the releases page](../../releases/latest); the same page carries a
-60-second cut and a cover image.
+phone appear only as bookends. Watch [the master on the releases page](https://github.com/0xredingmoon/warrant/releases/latest);
+the same page carries a 60-second cut and a cover image.
 
 The film is rebuilt from this repository, not stored in it: `video-project/` holds the composition
 (`src/index.html` and `src/film.js`, where every frame is a function of time), the scripts that render it through
