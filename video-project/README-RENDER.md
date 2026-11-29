@@ -105,6 +105,21 @@ closer (`z-close`). Every other shot is a real screen capture, presented in a br
 The plates are cut out of their backgrounds as feathered RGBA by
 `scripts/cut-devices.py` so they can sit on the stage as objects rather than filling it.
 
+## The counters in the film are a snapshot
+
+Nothing in the film is drawn, retyped or estimated: the numbers on screen are whatever the
+dashboard read from the chain when the capture was taken, on 30 November 2026. The plain-key
+agent's refusal count was 40 when that still was captured.
+
+That number only goes up. The live page will show a higher figure as the demonstration vault is
+exercised, which is the point of the thing but makes a fixed recording drift from it. Read the
+film's number as "as of that capture", and the live page's number as current. Nothing else on
+screen changes with use: the vault balance, the two mandates and the mandate limits are fixed by
+how that demonstration was set up.
+
+Re-capture with `web/e2e/capture-video-shots.mjs` in the repository root and re-render if the
+counts need to agree exactly for a particular submission.
+
 ## How it renders
 
 This project does not use a slideshow builder. It is a real HTML composition rendered

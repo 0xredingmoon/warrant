@@ -456,6 +456,10 @@ The film is rebuilt from this repository, not stored in it: `video-project/` hol
 headless Chrome and mux it with ffmpeg, and the captures they consume. `video-project/README-RENDER.md` has the exact
 commands and the measurements behind them.
 
+Every figure in the film is what the dashboard read from the chain when the still was captured, on 30 November 2026,
+so treat its counters as a snapshot. The refusal count in particular only climbs as the demonstration vault is used;
+the live page will show a higher number, and that is the honest reading of both.
+
 The **screen recording** is the other instrument: `pnpm --filter @warrant/demo exec tsx src/video.ts` drives the real
 dashboard against Aevum in headless Chrome, with the agent side running from Node. The wallet in the recording is a
 stand-in for `window.ethereum` that signs in the recording process and confirms automatically; every transaction in it
