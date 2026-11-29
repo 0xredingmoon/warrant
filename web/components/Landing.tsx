@@ -268,7 +268,7 @@ export function Landing() {
         </dl>
         <p className="foot-note">
           Aevum testnet, chain {CHAIN_ID}. Testnet only, not audited. The relayer pays gas; the agent keys hold none. MIT
-          licensed.
+          licensed. <a href="https://github.com/0xredingmoon/warrant/releases/latest" target="_blank" rel="noreferrer">Watch the film</a>.
         </p>
       </footer>
     </div>
